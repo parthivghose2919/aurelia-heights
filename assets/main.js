@@ -51448,7 +51448,7 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
   /* Every 3D file and room picture comes through grab(). If the connection drops, or nothing arrives for 40 seconds,
      it tries again (up to 25 times without any progress; a file that does not exist stops at once) and carries on from where it stopped when the server allows that. */
   async function grab(url, tries = 25) {
-    let parts = [], got = 0, tag = null, type = "";
+    let parts = [], got = 0, total = 0, tag = false, type = "";
     for (let n = 1; ; n++) {
       const stop = new AbortController();
       let timer;
@@ -51459,20 +51459,31 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
       const before = got;
       try {
         alive();
-        const r = await fetch(url, { signal: stop.signal, headers: got && tag ? { Range: `bytes=${got}-`, "If-Range": tag } : {} });
+        const r = await fetch(url, { signal: stop.signal, headers: got && tag ? { Range: `bytes=${got}-` } : {} });
+        if (r.status === 416) {
+          /* there was nothing left to continue: start this file again */
+          tag = false;
+          throw new Error(url + " 416");
+        }
         if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) throw Object.assign(new Error(url + " " + r.status), { final: true });
         if (!r.ok) throw new Error(url + " " + r.status);
         if (r.status !== 206) {
           parts = [];
           got = 0;
-          /* the bytes counted here are the plain file, and asking for a range always returns the plain file */
-          tag = r.headers.get("etag")?.replace(/^W\//, "") || null;
+          /* the bytes counted here are the plain file, and asking for a range returns the plain file too */
+          tag = r.headers.has("etag");
+          total = r.headers.get("content-encoding") ? 0 : +r.headers.get("content-length");
           type = r.headers.get("content-type") || "";
-        } else if (r.headers.get("content-encoding") || !(r.headers.get("content-range") || "").startsWith(`bytes ${got}-`)) {
-          tag = null;
-          throw new Error(url + " cannot be continued");
+        } else {
+          /* a continued part must start at the right place, and belong to a file of the same size */
+          const m = /^bytes (\d+)-\d+\/(\d+)/.exec(r.headers.get("content-range") || "");
+          if (!m || r.headers.get("content-encoding") || +m[1] !== got || total && +m[2] !== total) {
+            tag = false;
+            throw new Error(url + " cannot be continued");
+          }
+          total = +m[2];
         }
-        const size = r.headers.get("content-encoding") ? 0 : +r.headers.get("content-length") + (r.status === 206 ? got : 0), read = r.body.getReader();
+        const read = r.body.getReader();
         for (; ; ) {
           const { done, value } = await read.read();
           if (done) break;
@@ -51481,7 +51492,7 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
           got += value.length;
         }
         clearTimeout(timer);
-        if (size && got !== size) throw new Error(url + " incomplete");
+        if (total && got !== total) throw new Error(url + " incomplete");
         return new Blob(parts, { type });
       } catch (e) {
         clearTimeout(timer);
