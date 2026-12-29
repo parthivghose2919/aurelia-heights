@@ -51445,16 +51445,16 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
   });
 
   // dollhouse.js
-  /* Every 3D file and room picture comes through grab(). If the connection drops, or nothing arrives for 25 seconds,
-     it tries again (6 times) and carries on from where it stopped when the server allows that. */
-  async function grab(url, tries = 6) {
+  /* Every 3D file and room picture comes through grab(). If the connection drops, or nothing arrives for 40 seconds,
+     it tries again (up to 25 times without any progress; a file that does not exist stops at once) and carries on from where it stopped when the server allows that. */
+  async function grab(url, tries = 25) {
     let parts = [], got = 0, tag = null, type = "";
     for (let n = 1; ; n++) {
       const stop = new AbortController();
       let timer;
       const alive = () => {
         clearTimeout(timer);
-        timer = setTimeout(() => stop.abort(), 25e3);
+        timer = setTimeout(() => stop.abort(), 40e3);
       };
       const before = got;
       try {
