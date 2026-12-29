@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aurelia Heights | Luxury Residences in New Town, Kolkata</title>
+
+<meta name="description" content="Aurelia Heights, luxury residences in New Town, Kolkata. Walk around the towers, open any floor, step inside every room and book a viewing. A demo project.">
+<!-- title and text shown when the link is shared (WhatsApp, Facebook, X). Keep the same as title in site.js -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aurelia Heights">
+<meta property="og:title" content="Aurelia Heights | Luxury Residences in New Town, Kolkata">
+<meta property="og:description" content="Explore the towers in 3D, open any floor, step inside every room and book a viewing. A demo project.">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Aurelia Heights | Luxury Residences in New Town, Kolkata">
+<meta name="twitter:description" content="Explore the towers in 3D, open any floor, step inside every room and book a viewing. A demo project.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" as="image" href="assets/home/hero-phone.webp" media="(max-width:760px),(max-width:1000px) and (orientation:portrait)">
+<link rel="preload" as="image" href="assets/home/hero.webp" media="(min-width:1301px)">
+<link rel="stylesheet" href="home.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317202A'/%3E%3Cg fill='%23C9A45C'%3E%3Crect x='8' y='15' width='7' height='7'/%3E%3Crect x='8' y='24' width='7' height='3'/%3E%3Crect x='17' y='7' width='7' height='7'/%3E%3Crect x='17' y='16' width='7' height='11'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Cor;font-weight:300 700;font-display:block;src:url(assets/fonts/cormorant.woff2) format('woff2')}
+@font-face{font-family:Cor;font-style:italic;font-weight:300 700;font-display:swap;src:url(assets/fonts/cormorant-italic.woff2) format('woff2')}
+@font-face{font-family:Int;font-weight:400 600;font-display:swap;src:url(assets/fonts/inter.woff2) format('woff2')}
+:root{--ink:#17202A;--gold:#C9A45C;--gold2:#E0C48A;--cream:#F7F5F0;--glass:rgba(23,32,42,.74);--line:rgba(247,245,240,.14);--dim:rgba(247,245,240,.72);--ease:cubic-bezier(.22,.8,.24,1);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#fff;color:var(--cream);font:400 14px/1.4 Int,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body{position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}
+:focus{outline:none}:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:#1c1a26}#gl.grab{cursor:grabbing}#gl.hit{cursor:pointer}
+.shade{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;background:linear-gradient(0deg,rgba(15,21,28,.72),rgba(15,21,28,.28) 18%,transparent 36%),linear-gradient(180deg,rgba(15,21,28,.3),transparent 20%)}
+[data-mode=room] .shade,[data-mode=arrival] .shade{opacity:1}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* logo */
+.logo{display:block;color:var(--ink);text-align:center;line-height:1}
+.mark{position:relative;width:40px;height:40px;margin:0 auto}
+.mark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.word{font:600 23px/1 Cor,serif;letter-spacing:.2em;margin:3px -.2em 0 0}.sub{font:600 8.5px/1 Int,sans-serif;letter-spacing:.44em;margin:3px -.44em 0 0;color:#8a6a2c}
+
+/* loader */
+#load{position:fixed;inset:0;z-index:50;background:#fff;will-change:clip-path}
+#load .hold{position:absolute;left:50%;top:50%;width:0;height:0}
+#load .big{position:absolute;width:300px;left:-150px;top:-110px;transform-origin:50% 50%}
+#load .big .mark{width:112px;height:112px}
+#load .pane{position:absolute;background:var(--gold);border-radius:3%;will-change:transform,opacity}
+#load .arch{clip-path:inset(100% 0 0 0)}
+#load .word{font-size:52px;margin-top:14px;height:54px;overflow:hidden}#load .word i{display:inline-block;font-style:normal;transform:translateY(110%)}
+#load .sub{font-size:14px;margin-top:9px;opacity:0}
+#load p{position:absolute;left:0;right:0;bottom:calc(44px + var(--sb));text-align:center;color:#6f6a62;font-size:13px;opacity:0;transition:opacity .5s}
+
+/* top bar */
+nav{position:absolute;z-index:20;top:calc(14px + var(--st));left:50%;width:min(720px,calc(100% - 40px));height:54px;margin-left:calc(min(720px,100% - 40px)/-2);color:var(--ink);filter:drop-shadow(0 8px 22px rgba(20,10,5,.24));opacity:0}
+nav .bar{position:absolute;inset:0;border-radius:14px;background:#fff}
+nav .notch{position:absolute;left:50%;top:0;width:220px;height:84px;margin-left:-110px;fill:#fff;pointer-events:none}
+nav .logo{position:absolute;left:50%;top:5px;width:150px;margin-left:-75px;padding:0;height:74px}
+nav .links{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr 190px 1fr 1fr;align-items:center;justify-items:center;padding:0 8px 0 12px}
+nav a,nav .links button{position:relative;height:40px;padding:0 14px;border-radius:9px;font-weight:500;font-size:14px;white-space:nowrap}
+nav .tab::after{content:'';position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:var(--gold);transform:scaleX(0);transition:transform .5s var(--ease)}
+nav .tab:hover::after{transform:scaleX(.35)}nav .tab[aria-current=true]::after{transform:none}
+nav .book{background:var(--ink);color:#fff;justify-self:end;padding:0 18px;transition:background .25s}nav .book:hover{background:#2B3947}
+nav :focus-visible{outline-color:var(--gold)}
+nav .menu{display:none}nav .drop{display:contents}
+
+/* floor picker */
+.pick{position:absolute;z-index:14;left:28px;top:calc(20px + var(--st))}
+.pill{display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;border-radius:12px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .25s;color:var(--dim);font-size:13px}
+.pill b{color:var(--cream);font-weight:600;font-size:15px;min-width:30px;text-align:left}.pill:hover{background:rgba(36,48,60,.86)}.pill .i{transition:transform .3s}.pill[aria-expanded=true] .i{transform:rotate(180deg)}
+.list{position:absolute;top:52px;left:0;width:300px;max-height:min(460px,calc(100dvh - 190px));display:flex;flex-direction:column;border-radius:16px;background:rgba(23,32,42,.92);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:opacity .25s,transform .35s var(--ease),visibility .25s;transform-origin:0 0}
+.list[hidden]{display:flex;visibility:hidden;opacity:0;transform:translateY(-8px) scale(.98)}
+.seg{display:flex;padding:8px;gap:6px;border-bottom:1px solid var(--line)}.seg button{flex:1;height:42px;border-radius:9px;color:var(--dim);font-size:13px}.seg button[aria-pressed=true]{background:var(--cream);color:#17202A;font-weight:600}
+.rows{overflow:auto;padding:6px;scrollbar-width:thin;scrollbar-color:rgba(247,245,240,.3) transparent;touch-action:pan-y;overscroll-behavior:contain}
+.rows button{display:grid;grid-template-columns:54px 1fr auto;align-items:center;width:100%;height:42px;padding:0 12px;border-radius:9px;text-align:left}
+.rows button b{font:500 20px/1 Cor,serif;font-feature-settings:"lnum"}.rows button span{font-size:13px;color:var(--dim)}.rows button:hover,.rows button[aria-current=true]{background:rgba(247,245,240,.12)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);font-style:normal}.st::before{content:'';width:7px;height:7px;border-radius:50%;background:#5CC98A}.st.Reserved::before{background:#F2994A}.st.Sold::before{background:#F0625A}
+
+/* hover card */
+#tip{position:absolute;z-index:8;left:0;top:0;width:212px;padding:14px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:none;opacity:0;transition:opacity .2s}#tip.on{opacity:1}
+#tip b{font:400 34px/1 Cor,serif;font-feature-settings:"lnum"}#tip em{font:italic 400 18px/1.2 Cor,serif;color:var(--gold2);display:block;margin-top:2px}#tip p{font-size:12.5px;color:var(--dim);margin-top:8px}#tip .st{position:absolute;right:14px;top:18px}
+
+.hint{position:absolute;z-index:6;left:28px;bottom:calc(30px + var(--sb));font-size:13px;color:var(--cream);text-shadow:0 1px 8px rgba(0,0,0,.6);display:flex;gap:10px;align-items:center;transition:opacity .4s}.hint::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold2)}
+.demo{position:absolute;z-index:6;right:28px;bottom:calc(30px + var(--sb));font-size:12px;color:var(--cream);opacity:.8;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+[data-mode=room] .demo{display:none}
+
+/* time of day */
+
+/* residence card */
+.card{position:absolute;z-index:12;left:28px;top:calc(76px + var(--st));width:340px;max-height:calc(100dvh - 176px);overflow:auto;scrollbar-width:none;padding:20px;border-radius:18px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.card .top{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.card h2{font:400 46px/1 Cor,serif;margin-top:12px;font-feature-settings:"lnum"}.card h2 em{font-size:24px;color:var(--gold2);margin-left:8px}
+.facts{display:flex;justify-content:space-between;gap:8px;margin-top:16px;padding:14px 0;border:solid var(--line);border-width:1px 0}
+.facts dt{font-size:12px;color:var(--dim)}.facts dd{margin:3px 0 0;font:500 22px/1 Cor,serif;font-feature-settings:"lnum";white-space:nowrap}.facts small{font:400 12px Int,sans-serif;color:var(--dim);margin-left:3px}
+.card h3{font-size:13px;font-weight:500;margin:14px 0 6px}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:0 6px;margin:0 -8px}.rooms button{display:flex;gap:9px;align-items:center;height:38px;padding:0 8px;border-radius:9px;text-align:left;font-size:13px;white-space:nowrap}.rooms button:hover{background:rgba(247,245,240,.12)}.rooms i{font-style:normal;font-size:12px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.act{display:flex;gap:10px;margin-top:14px}
+.rnd{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(23,32,42,.6);border:1px solid var(--line);transition:background .25s}.rnd:hover{background:rgba(52,66,80,.9)}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:14px;height:44px;padding:0 8px 0 20px;border-radius:22px;background:var(--cream);color:#17202A;font-weight:600;font-size:14px;white-space:nowrap}.cta span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#17202A;color:var(--cream);transition:transform .35s var(--ease)}.cta:hover span{transform:translateX(3px)}
+.act .cta{flex:1}
+
+/* numbered markers */
+#marks,#ways,#spots{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.mk{position:absolute;left:0;top:0;pointer-events:auto;height:44px;margin:-22px 0 0 -22px;display:flex;align-items:center;color:var(--cream);will-change:transform}
+.mk i{display:grid;place-items:center;width:32px;height:32px;margin:0 6px;border-radius:50%;font:600 12px Int,sans-serif;font-variant-numeric:tabular-nums;background:rgba(23,32,42,.82);border:1px solid rgba(247,245,240,.4);transition:background .25s,color .25s,transform .35s var(--ease)}
+.mk span{font-size:13px;font-weight:500;padding:6px 12px;border-radius:9px;background:rgba(23,32,42,.82);white-space:nowrap;opacity:0;transform:translateX(-6px);transition:.25s;pointer-events:none}
+.mk:hover i,.mk:focus-visible i,.mk.on i{background:var(--cream);color:#17202A;transform:scale(1.12)}.mk:hover span,.mk:focus-visible span,.mk.say span{opacity:1;transform:none}
+.way{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;height:44px;padding:0 4px;color:var(--cream);will-change:transform}.way span{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 11px;border-radius:17px;background:rgba(23,32,42,.72);font-size:13px;font-weight:500;white-space:nowrap;transition:background .25s,color .25s}.way span::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 4px rgba(247,245,240,.22)}.way:hover span{background:var(--cream);color:#17202A}.way:hover span::before{background:var(--gold)}
+
+/* inside a room */
+.room{position:absolute;inset:0;z-index:10;pointer-events:none}.room>*{pointer-events:auto}
+.dial{position:absolute;left:28px;top:calc(20px + var(--st));display:flex;align-items:center;gap:12px;pointer-events:none;font-size:12.5px;line-height:1.45;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.dial div{position:relative;width:60px;height:60px;border-radius:50%;background:rgba(23,32,42,.66)}.dial svg{position:absolute;inset:0;width:100%;height:100%}.dial b{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;text-shadow:none}
+.room .x{position:absolute;right:28px;top:calc(20px + var(--st))}.room .pv,.room .nx{position:absolute;top:50%;margin-top:-22px}.room .pv{left:28px}.room .nx{right:28px}
+.ttl{position:absolute;left:32px;bottom:calc(30px + var(--sb));pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.45)}.ttl p{font-size:13px}.ttl h2{font:300 54px/1.05 Cor,serif;margin:2px 0}
+.chips{position:absolute;left:410px;right:215px;bottom:calc(36px + var(--sb));display:flex;gap:7px;justify-content:center}
+.chips button{height:40px;padding:0 15px;border-radius:20px;background:rgba(23,32,42,.7);font-size:13px;white-space:nowrap;transition:background .25s}.chips button:hover{background:rgba(52,66,80,.95)}.chips button[aria-current=true]{background:var(--cream);color:#17202A;font-weight:600}.chips i{font-style:normal;font-size:12px;opacity:.75;margin-right:7px}
+.room .cta{position:absolute;right:28px;bottom:calc(34px + var(--sb))}
+.soon{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);padding:14px 22px;border-radius:14px;background:var(--glass);font-size:14px;text-align:center;pointer-events:none}
+
+/* arrival */
+.arr{position:absolute;z-index:10;left:28px;bottom:calc(24px + var(--sb))}
+.arr header{display:flex;align-items:center;gap:14px;margin-bottom:14px}.arr h2{font:300 44px/1 Cor,serif;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.stops{display:flex;gap:10px}.stops button{display:flex;align-items:center;gap:12px;width:236px;padding:7px;border-radius:14px;text-align:left;background:var(--glass);border:1px solid var(--line);transition:background .25s,border-color .25s}.stops button:hover{background:rgba(42,56,70,.9)}.stops button[aria-current=true]{border-color:var(--gold2)}
+.stops canvas{width:76px;height:52px;border-radius:9px;background:#26323F;flex:none}.stops b{display:block;font-weight:600;font-size:13.5px}.stops small{font-size:12px;color:var(--dim)}
+
+
+/* show and hide by mode */
+.ui{transition:opacity .45s,transform .6s var(--ease),visibility .45s}
+body:not([data-mode=tower]) .hint,body:not([data-mode=floor]) .card,body:not([data-mode=floor]) #marks,body:not([data-mode=room]) .room,body:not([data-mode=room]) #ways,body:not([data-mode=arrival]) .arr,body:not([data-mode=arrival]) #spots,[data-mode=room] .time,[data-mode=room] .pick,body:not([data-in]) .ui{opacity:0;visibility:hidden;pointer-events:none}
+body:not([data-mode=floor]) .card{transform:translateX(-24px)}body:not([data-mode=arrival]) .arr{transform:translateY(20px)}
+body:not([data-mode=room]) .room>*{pointer-events:none}
+#marks.wait .mk{opacity:0}.mk,.way{transition:opacity .4s}
+
+/* booking */
+dialog{position:fixed;inset:0;margin:auto;width:min(860px,calc(100% - 32px));max-height:calc(100dvh - 32px);height:fit-content;padding:0;border:1px solid var(--line);border-radius:22px;background:#17202A;color:var(--cream);overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(15,21,28,.62);backdrop-filter:blur(5px)}
+dialog[open]{animation:up .55s var(--ease)}dialog[open]::backdrop{animation:in .4s}@keyframes up{from{opacity:0;transform:translateY(26px) scale(.98)}}@keyframes in{from{opacity:0}}
+.bk{display:grid;grid-template-columns:.82fr 1fr;max-height:inherit}
+.pic{position:relative;min-height:500px;background:linear-gradient(160deg,#b9a58c,#5d4635)}.pic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic::after{content:'';position:absolute;inset:50% 0 0;background:linear-gradient(transparent,rgba(15,21,28,.85))}
+.pic div{position:absolute;z-index:1;left:24px;right:20px;bottom:22px}.pic b{font:400 32px/1.1 Cor,serif;display:block;font-feature-settings:"lnum"}.pic span{font-size:13px;color:rgba(247,245,240,.85)}
+form{padding:28px 30px 24px;overflow:auto;max-height:calc(100dvh - 34px)}
+form h2{font:400 38px/1.02 Cor,serif;margin-bottom:18px;padding-right:44px}form h2 em{color:var(--gold2)}
+.fl{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.fl label{font-size:12.5px;color:var(--dim);display:block}.fl .w{grid-column:1/-1}
+form input:not([type=radio]),form select{display:block;width:100%;height:44px;margin-top:2px;border:0;border-bottom:1px solid rgba(247,245,240,.32);border-radius:0;background:none;font-size:16px;color:var(--cream);color-scheme:dark;user-select:text;-webkit-user-select:text}form option{background:#17202A}form :is(input,select):focus{outline:0;border-color:var(--gold2);box-shadow:0 1px 0 var(--gold2)}
+fieldset{border:0;padding:0;margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}fieldset label{position:relative;cursor:pointer}fieldset input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}fieldset span{display:block;height:44px;line-height:42px;padding:0 17px;border-radius:22px;border:1px solid rgba(247,245,240,.3);font-size:14px}fieldset :checked+span{background:var(--cream);color:#17202A;font-weight:600}fieldset :focus-visible+span{outline:2px solid var(--gold2);outline-offset:3px}
+form .cta{width:100%;height:50px;border-radius:25px;margin-top:18px;padding-right:11px}form .note{font-size:12.5px;color:var(--dim);margin-top:12px}
+.bx{position:absolute;right:16px;top:16px;z-index:2}
+#oops{position:fixed;inset:0;z-index:60;background:#fff;color:var(--ink);display:none;place-content:center;text-align:center;padding:30px;gap:16px}#oops a{color:inherit;font-weight:600}
+
+@media (max-width:1320px) and (min-width:761px){.chips{left:28px;right:28px;bottom:calc(150px + var(--sb))}.demo{display:none}.pick,.dial{top:calc(84px + var(--st))}.card{top:calc(140px + var(--st));max-height:calc(100dvh - 230px)}.room .x{top:calc(84px + var(--st))}}
+@media (max-width:1000px) and (min-width:761px){.stops button{width:190px}}
+@media (min-width:761px) and (max-height:700px){.card .act{position:sticky;bottom:-16px;margin:8px -18px -16px;padding:10px 18px 14px;background:#222b35}.card{padding:16px 18px}.card h2{font-size:40px;margin-top:8px}.facts{margin-top:12px;padding:11px 0}.pic{min-height:440px}}
+@media (max-width:760px){
+ nav{top:calc(8px + var(--st));width:calc(100% - 20px);left:10px;margin:0;height:52px}nav .notch{width:168px;margin-left:-84px;height:74px}nav .logo{top:5px;height:64px;width:120px;margin-left:-60px}nav .mark{width:32px;height:32px}nav .word{font-size:19px}nav .sub{font-size:8px}
+ nav .links{display:block}nav .links .menu{display:flex;align-items:center;gap:8px;position:absolute;left:4px;top:6px;padding:0 12px}nav .links .book{position:absolute;right:6px;top:6px;padding:0 14px}nav .book span{display:none}
+ nav .gap{display:none}nav .drop{display:block;position:absolute;top:60px;left:0;width:200px;background:#fff;border-radius:14px;padding:6px;transition:.25s;transform-origin:0 0}nav .drop button{display:block;width:100%;height:46px;text-align:left;font-size:16px}nav .tab::after{right:auto;width:30px;bottom:6px}
+ nav:not(.open) .drop{visibility:hidden;opacity:0;transform:translateY(-6px)}
+ .pick{left:10px;top:calc(92px + var(--st))}.pick.up{z-index:21}.list{width:min(320px,calc(100vw - 20px));max-height:calc(100dvh - 240px)}
+ .hint{left:0;right:0;justify-content:center;bottom:calc(98px + var(--sb))}.demo{left:0;right:0;text-align:center;bottom:calc(6px + var(--sb))}[data-mode=floor] .demo,[data-mode=arrival] .demo{display:none}
+
+ .card{left:10px;right:10px;width:auto;top:auto;bottom:calc(10px + var(--sb));padding:14px 16px;max-height:none}body:not([data-mode=floor]) .card{transform:translateY(24px)}
+ .card .top{position:absolute;right:16px;top:16px}.card .top span:first-child{display:none}.card h2{font-size:34px;margin:0}.card h2 em{font-size:20px}.facts{margin-top:10px;padding:10px 0}.facts dd{font-size:20px}.card h3{display:none}
+ .rooms{display:flex;overflow-x:auto;margin:10px -16px 0;padding:0 16px;gap:8px;scrollbar-width:none;touch-action:pan-x}.rooms button{height:44px;padding:0 14px;border-radius:22px;background:rgba(247,245,240,.1)}
+ .act{margin-top:10px}
+ .mk span{display:none}
+ .dial{left:12px;top:calc(92px + var(--st))}.dial div{width:52px;height:52px}.room .x{right:12px;top:calc(92px + var(--st))}.room .pv{left:12px;top:44%}.room .nx{right:12px;top:44%}
+ .ttl{left:18px;right:18px;bottom:calc(132px + var(--sb))}.ttl h2{font-size:42px}
+ .chips{left:0;right:0;justify-content:flex-start;overflow-x:auto;padding:0 18px;bottom:calc(76px + var(--sb));scrollbar-width:none;touch-action:pan-x}.chips button{height:44px;border-radius:22px;flex:none}.room .cta{left:18px;right:18px;bottom:calc(18px + var(--sb))}
+ .arr{left:0;right:0;bottom:calc(98px + var(--sb))}.arr header{padding:0 14px;margin-bottom:10px}.arr h2{font-size:34px}.stops{overflow-x:auto;padding:0 14px;scrollbar-width:none;touch-action:pan-x}.stops button{flex:none;width:200px}
+ .bk{display:block}.pic{min-height:0;height:104px}.pic div{bottom:12px;left:18px}.pic b{font-size:25px}form{padding:18px 18px 16px;max-height:calc(100dvh - 140px)}form h2{font-size:28px;margin-bottom:10px;padding:0}form h2 br{display:none}.fl{gap:10px 14px}fieldset span{padding:0 13px}.bx{right:10px;top:10px}
+}
+@media (max-width:760px) and (max-height:620px){.facts{display:none}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+.price{font:600 20px/1.2 Cor,serif;color:var(--gold2);margin:12px 0;font-feature-settings:"lnum"}.price small{display:block;margin-top:3px;font:400 12.5px/1.35 Int,sans-serif;color:var(--dim)}
+
+/* long project names (more than 9 letters): wider badge and larger, one-line lettering */
+.long .word{white-space:nowrap;font-size:15px;letter-spacing:.1em;margin:4px -.1em 0 0}.long .sub{white-space:nowrap;font-size:8.5px;letter-spacing:.24em;margin:4px -.24em 0 0}
+nav.long .notch{width:250px;margin-left:-125px}nav.long .logo{width:190px;margin-left:-95px}
+#load.long .word{font-size:min(36px,6.9vw);letter-spacing:.2em;margin:14px calc(-80px - .2em) 0 -80px}#load.long .sub{font-size:13px;letter-spacing:.4em;margin:9px -.4em 0 0}
+form .by{font:600 17px/1.2 Cor,serif;letter-spacing:.14em;color:var(--gold2);margin-bottom:10px;padding-right:44px}
+@media (min-width:1001px){nav.long{width:800px;margin-left:-400px}nav.long .links{grid-template-columns:1fr 1fr 250px 1fr 1fr}nav.long .notch{width:300px;height:96px;margin-left:-150px;top:-3px;clip-path:inset(4px 0 0)}nav.long .logo{width:230px;height:88px;margin-left:-115px}.long .word{font-size:19px;margin-top:5px}nav.long .sub{font-size:10px;letter-spacing:.3em;margin:5px -.3em 0 0}}
+@media (max-width:760px){nav.long .notch{width:192px;height:80px;margin-left:-96px}nav.long .logo{width:150px;height:72px;margin-left:-75px}nav.long .word{font-size:14px}nav.long .sub{font-size:8.5px;letter-spacing:.16em;margin:3px -.16em 0 0}}
+@media (max-width:359px){nav.long .word{font-size:12px}nav.long .notch{width:170px;margin-left:-85px}nav.long .logo{width:130px;margin-left:-65px}nav.long .sub{font-size:8px;letter-spacing:.1em}}
+/* floating WhatsApp button */
+.wa{position:absolute;z-index:11;right:28px;bottom:calc(24px + var(--sb));display:flex;align-items:center;gap:9px;height:50px;padding:0 20px 0 15px;border-radius:25px;background:#25d366;color:#06331a;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 20px rgba(10,8,5,.35);transition:background .25s}.wa:hover{background:#43e07f}.wa svg{width:25px;height:25px;flex:none}.wa[hidden]{display:none}
+[data-mode=room] .wa{bottom:calc(92px + var(--sb))}
+.demo{right:215px}
+@media (max-width:1000px){.wa{width:50px;padding:0;justify-content:center}.wa span{display:none}}
+@media (max-width:760px){.demo{right:0}.wa{right:10px;top:calc(92px + var(--st));bottom:auto;width:46px;height:46px}[data-mode=room] .wa{right:12px;top:calc(148px + var(--st));bottom:auto}}
+
+/* one shape and one hover for every button and panel, shared with the home page */
+.cta,.chips button,.way span,.mk span,fieldset span,form .cta,.rooms button{border-radius:4px!important}
+.cta{background:var(--gold);color:#17202A;transition:background .25s}.cta:hover{background:var(--gold2)}.cta span,.cta:hover span{background:none;color:inherit}.cta.sold,.cta.sold:hover{background:rgba(247,245,240,.12);color:var(--cream);cursor:not-allowed}
+.card,.list,.arr .stops button,#tip,dialog{border-radius:6px!important}.pill,.seg button,.rows button,nav a,nav .links button{border-radius:4px}nav .bar{border-radius:6px}
+.card,.list{box-shadow:0 18px 50px rgba(15,21,28,.28)}
+@media (max-width:760px){#book .pic{min-height:0;height:148px}#book .pic::after{inset:0;background:linear-gradient(rgba(15,21,28,.1),rgba(15,21,28,.9) 62%)}#book .pic div{bottom:14px}}
+</style>
+</head>
+<body data-mode="tower">
+<script src="site.js"></script>
+<script>/* direct links: ?floor=12 (Tower B) or ?tower=A&floor=12. A floor that does not exist shows the home page with a message */
+(function(){var Q=new URLSearchParams(location.search),T=window.SITE.towers;if(!Q.has('floor')&&!Q.has('tower'))return;
+var t=(Q.get('tower')||'B').trim().toUpperCase(),f=(Q.get('floor')||'').trim(),n=T[t]&&T[t].floors.length;
+if(!n)window.linkError='This link asks for a tower that does not exist. Please choose Tower A or Tower B.';
+else if(Q.has('floor')&&!(/^[0-9]{1,3}$/.test(f)&&+f>=1&&+f<=n))window.linkError='This link asks for a floor that does not exist. '+T[t].name+' has floors 1 to '+n+'.';
+window.linkTo={t:n?t:'B',f:n&&!window.linkError&&f?+f:0};
+if(window.linkError)history.replaceState(null,'',location.pathname);
+else{Q.set('tower',t);if(f)Q.set('floor',+f);history.replaceState(null,'',location.pathname+'?'+Q+location.hash)}})();
+/* show the home page first, unless the link goes straight into the 3D tour */
+if(location.hash!=='#tour'&&!/[?&](floor|room|arrival|quick)\b/.test(location.search))document.body.setAttribute('data-home','')</script>
+
+<main class="home" id="homepage" tabindex="-1">
+  <header class="bar-top" id="bartop">
+    <button class="brand" data-to="top" aria-label="Top of the page"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M5 39V20a15 15 0 0 1 30 0V39"/><g fill="#C9A45C"><rect x="11" y="21" width="8" height="8"/><rect x="11" y="31" width="8" height="8"/><rect x="21" y="13" width="8" height="8"/><rect x="21" y="23" width="8" height="16"/></g></svg><span><b data-brand></b><small data-brand-sub></small></span></button>
+    <div class="menu-links" id="menulinks"><button data-to="about" class=extra>About</button><button data-to="residences">Residences</button><button data-to="avail">Floors</button><button data-to="plans" class=extra>Floor plans</button><button data-to="interiors">Interiors</button><button data-to="gallery">Gallery</button><button data-to="arrive">Arrival</button><button data-to="amenities">Amenities</button><button data-to="location">Location</button><button data-to="faq" class=extra>Questions</button><button data-to="contact">Contact</button></div>
+    <div class="bar-end"><button class="btn line" data-visit aria-label="Schedule a site visit"><span class="wide">Schedule a visit</span><span class="tight">Visit</span></button><button class="menu-btn" data-menu aria-label="Menu" aria-expanded="false" aria-controls="menulinks"><i></i><i></i></button></div>
+  </header>
+
+  <section class="hero" id="top">
+    <picture><source media="(max-width:760px),(max-width:1000px) and (orientation:portrait)" srcset="assets/home/hero-phone.webp"><source media="(max-width:1300px)" srcset="assets/home/hero-m.webp 1440w, assets/home/hero.webp 2400w" sizes="100vw"><img src="assets/home/hero.webp" alt="The two towers at sunset, lit from inside and surrounded by trees" width="2400" height="1350" fetchpriority="high"></picture>
+    <div class="hero-text">
+      <h1><span data-brand>AURELIA HEIGHTS</span></h1>
+      <p class="sub" data-brand-sub>LUXURY RESIDENCES</p>
+      <p class="headline" data-headline></p>
+      <p class="place"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15s5-4.6 5-8.500a5 5 0 0 0-10 0C3 10.400 8 15 8 15z"/><circle cx="8" cy="6.500" r="1.800"/></svg><span><span data-location>New Town, Kolkata</span><span data-demo-short></span></span></p>
+      <div class="btns"><button class="btn gold" data-enter="tower">Explore Residences</button><button class="btn line" data-visit>Schedule a Site Visit</button></div>
+    </div>
+  </section>
+
+  <section class="intro wrap" id="about">
+    <h2 data-intro-title></h2>
+    <div><p data-intro-text></p><p class="more" data-intro-more></p>
+    <dl class="stats"><div><dt>Towers</dt><dd>2</dd></div><div><dt>Home types</dt><dd data-homes></dd></div><div><dt>Largest terrace</dt><dd data-biggest></dd></div></dl></div>
+  </section>
+
+  <section class="high" id="highlights"><div class="wrap">
+    <img src="assets/home/facade.webp" alt="Curved balconies on both towers in evening light" loading="lazy" width="1400" height="1050">
+    <div><h2 data-high-title></h2><ul id="highs"></ul></div>
+  </div></section>
+
+  <section class="res" id="residences"><div class="wrap">
+    <div class="head"><h2 data-homes-title></h2><p>All prices are <span data-price-note></span>s, not an offer.</p></div>
+    <div class="filters" id="filters" role="group" aria-label="Show homes by type"></div>
+    <p class="sr" id="shown" role="status"></p>
+    <div class="homes" id="homes"></div>
+  </div></section>
+
+  <section class="avail" id="avail"><div class="wrap">
+    <p class="bad" id="linkerror" role="alert" hidden></p>
+    <div class="head"><h2>Choose your floor</h2><ul class="legend" id="legend" aria-label="Colour guide"></ul></div>
+    <div class="filters" id="towers" role="group" aria-label="Choose a tower"></div>
+    <div class="pickfloor">
+      <div class="tower" id="stack" role="group"></div>
+      <div class="chosen" id="chosen" aria-live="polite"></div>
+    </div>
+  </div></section>
+
+  <section class="plans" id="plans"><div class="wrap">
+    <h2 data-plans-title></h2>
+    <div class="filters" id="plantabs" role="group" aria-label="Choose a home type"></div>
+    <div class="planrow"><figure><div id="plan"></div><figcaption data-plans-note></figcaption></figure><div class="planinfo" id="planinfo" aria-live="polite"></div></div>
+  </div></section>
+
+  <section class="inside" id="interiors"><div class="wrap">
+    <div class="head"><h2>Step inside</h2><p>Choose a room and look around it in 360 degrees.</p></div>
+    <div class="shots"><button class="shot big" data-enter="room" data-place="salon"><img src="assets/home/salon.webp" alt="" loading="lazy" width="1500" height="1100"><span><b data-room-name="salon"></b><small data-room-sub="salon"></small></span></button><button class="shot " data-enter="room" data-place="kitchen"><img src="assets/home/kitchen.webp" alt="" loading="lazy" width="900" height="675"><span><b data-room-name="kitchen"></b><small data-room-sub="kitchen"></small></span></button><button class="shot " data-enter="room" data-place="skyspa"><img src="assets/home/skyspa.webp" alt="" loading="lazy" width="900" height="675"><span><b data-room-name="skyspa"></b><small data-room-sub="skyspa"></small></span></button><button class="shot " data-enter="room" data-place="bath"><img src="assets/home/bath.webp" alt="" loading="lazy" width="900" height="675"><span><b data-room-name="bath"></b><small data-room-sub="bath"></small></span></button><button class="shot " data-enter="room" data-place="master"><img src="assets/home/master.webp" alt="" loading="lazy" width="900" height="675"><span><b data-room-name="master"></b><small data-room-sub="master"></small></span></button></div>
+  </div></section>
+
+  <section class="gal" id="gallery"><div class="wrap">
+    <div class="head"><h2 data-gallery-title></h2><p>Select a picture to see it larger.</p></div>
+    <div class="pics" id="pics"></div>
+  </div></section>
+
+  <section class="arrive" id="arrive">
+    <picture><source media="(max-width:760px)" srcset="assets/home/arrival-phone.webp"><img src="assets/home/arrival.webp" alt="The entrance at dusk, with a lit fountain in the driveway" loading="lazy" width="2000" height="1125"></picture>
+    <div class="panel"><h2>An arrival to look forward to</h2><p>Past the trees, around the fountain, and in through a double-height lobby.</p><button class="btn dark" data-enter="arrival">See the arrival</button></div>
+  </section>
+
+  <section class="amen" id="amenities"><div class="wrap">
+    <div class="head"><h2 data-amen-title></h2><p data-amen-note></p></div>
+    <div class="bento" id="bento"></div>
+  </div></section>
+
+  <section class="loc" id="location"><div class="wrap">
+    <div><h2 data-place-title></h2><p data-place-text></p>
+      <dl><div><dt>Area</dt><dd data-location></dd></div><div><dt>State</dt><dd>West Bengal, India</dd></div><div><dt>Site address</dt><dd data-place-address></dd></div></dl>
+      <div class="btns"><a class="btn dark" data-map target="_blank" rel="noopener noreferrer">Open the area in Google Maps</a><a class="btn edge" data-ask-place target="_blank" rel="noopener noreferrer">Ask for directions</a></div></div>
+    <figure><img src="assets/home/skyline.webp" alt="The towers with green land and a city skyline behind" loading="lazy" width="2000" height="1125"><figcaption>Computer-generated picture. The skyline and surroundings are illustrative, not the real view.</figcaption></figure>
+  </div></section>
+
+  <section class="faq" id="faq"><div class="wrap"><h2 data-faq-title></h2><div id="faqs"></div></div></section>
+
+  <section class="visit wrap" id="contact">
+    <div><h2 data-visit-title></h2><p data-visit-text></p>
+    <div class="btns"><button class="btn dark" data-visit>Schedule a Site Visit</button><a class="btn edge" data-ask-general target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a></div></div>
+    <form class="askform" id="ask" novalidate>
+      <h3 data-contact-title></h3>
+      <div class="two"><label>Your name<input name="name" required maxlength="60" autocomplete="name"></label><label>Phone (optional)<input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel"></label></div>
+      <label>I am interested in<select name="home"></select></label>
+      <label>Your message (optional)<textarea name="text" rows="3" maxlength="600"></textarea></label>
+      <button class="btn gold">Send on WhatsApp</button>
+      <p class="after" id="asknote" role="status">WhatsApp opens with your message ready to send. This website does not save your details.</p>
+    </form>
+  </section>
+
+  <footer class="foot"><div class="wrap">
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M5 39V20a15 15 0 0 1 30 0V39"/><g fill="#C9A45C"><rect x="11" y="21" width="8" height="8"/><rect x="11" y="31" width="8" height="8"/><rect x="21" y="13" width="8" height="8"/><rect x="21" y="23" width="8" height="16"/></g></svg><span><b data-brand></b><small data-brand-sub></small></span></div>
+    <div class="foot-links"><button data-to="about">About</button><button data-to="residences">Residences</button><button data-to="avail">Floors</button><button data-to="plans">Floor plans</button><button data-to="interiors">Interiors</button><button data-to="gallery">Gallery</button><button data-to="arrive">Arrival</button><button data-to="amenities">Amenities</button><button data-to="location">Location</button><button data-to="faq">Questions</button><button data-to="contact">Contact</button></div>
+    <p><span data-location></span><br><span data-demo></span>Images are computer-generated and may differ from the finished building.</p>
+  </div></footer>
+</main>
+
+<h1 class="sr" id="h1"></h1>
+<canvas id="gl" tabindex="0" role="application" aria-label="3D view. Drag or use the arrow keys to look around, plus and minus to zoom."></canvas>
+<div class="shade"></div>
+<div id="marks" class="ui"></div><div id="ways" class="ui"></div>
+<div id="tip" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Main">
+  <div class="bar"></div>
+  <svg class="notch" viewBox="0 0 220 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H220V50C204 50 203 54 196 66 189 78 184 84 172 84H48C36 84 31 78 24 66 17 54 16 50 0 50Z"/></svg>
+  <div class="links">
+    <button class="menu" aria-expanded="false" aria-controls="drop"><svg class="i" viewBox="0 0 16 16"><path d="M1 4.5h14M1 11h9"/></svg>Menu</button>
+    <div class="drop" id="drop">
+      <button class="tab" data-go="tower">Residences</button><button class="tab" data-go="penthouse">Penthouse</button><i class="gap"></i><button class="tab" data-go="arrival">Arrival</button>
+    </div>
+    <button class="book" data-book>Book<span>&nbsp;a viewing</span></button>
+  </div>
+  <button class="logo" id="home" aria-label="Home page"><div class="mark"><svg viewBox="0 0 40 40"><path fill="none" stroke="var(--ink)" stroke-width="2.4" d="M5 39V20a15 15 0 0 1 30 0V39"/><g fill="var(--gold)"><rect x="11" y="21" width="8" height="8"/><rect x="11" y="31" width="8" height="8"/><rect x="21" y="13" width="8" height="8"/><rect x="21" y="23" width="8" height="16"/></g></svg></div><div class="word" id="b1"></div><div class="sub" id="b2"></div></button>
+</nav>
+
+<div class="pick ui" id="pick">
+  <button class="pill" id="pill" aria-expanded="false" aria-controls="list">Choose a floor <b id="pillv">14B</b><svg class="i" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
+  <div class="list" id="list" hidden><div class="seg"><button data-t="B" id="tb"></button><button data-t="A" id="ta"></button></div><div class="rows" id="rows"></div></div>
+</div>
+
+<aside class="card ui" id="card" aria-label="Residence"></aside>
+
+<div class="room ui">
+  <div class="dial"><div><svg viewBox="0 0 60 60" id="ticks" aria-hidden="true"></svg><b id="deg">0°</b></div><p><span id="inside"></span><br>Drag to look around</p></div>
+  <button class="rnd x" id="leave" aria-label="Back to the floor"><svg class="i" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+  <button class="rnd pv" id="prev" aria-label="Previous room"><svg class="i" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></button>
+  <button class="rnd nx" id="next" aria-label="Next room"><svg class="i" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+  <p class="soon" id="soon" hidden>This room's 360 view is being prepared</p>
+  <div class="ttl" aria-live="polite"><p id="rk"></p><h2 id="rn"></h2><p id="rs"></p></div>
+  <div class="chips" id="chips"></div>
+  <button class="cta" data-book>Book a viewing<span><svg class="i" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button>
+</div>
+
+<section class="arr ui" aria-label="Arrival"><header><button class="rnd" id="arrback" aria-label="Back to the towers"><svg class="i" viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button><h2>Arrival</h2></header><div class="stops" id="stops"></div></section>
+
+<p class="hint ui" id="hint">Hover a floor, click to open it</p>
+<p class="demo ui" id="demo"></p>
+
+<a class="wa ui" id="wa" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.7A9 9 0 1 1 8 19.6z"/><path d="M8.8 7.8c-1 3 3.6 8 7 7.1l.6-1.7-2.1-1.2-1.1 1c-1.2-.5-2-1.4-2.5-2.5l.9-1-1-2.2z" fill="currentColor" stroke="none"/></svg><span id="wat">WhatsApp us</span></a>
+
+<dialog id="viewer" aria-label="Picture viewer"></dialog>
+
+<dialog id="detail" aria-labelledby="dth"></dialog>
+
+<dialog id="book" aria-labelledby="bkt">
+  <button class="rnd bx" id="bkx" aria-label="Close"><svg class="i" viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+  <div class="bk"><div class="pic"><canvas id="bkc" width="520" height="720" aria-hidden="true"></canvas><div><b id="bkn"></b><span id="bkd"></span></div></div>
+  <form id="form" autocomplete="on"><p class="by" id="by"></p><h2 id="bkt">Visit at the<br> <em>hour you choose</em></h2>
+    <div class="fl"><label>Your name<input name="name" required maxlength="60" autocomplete="name"></label><label>Phone<input name="phone" type="tel" inputmode="tel" required pattern="[+0-9 \-]{10,16}" title="Phone number with at least 10 digits" autocomplete="tel"></label><label>Preferred date<input name="date" type="date" required></label><label>Residence<select name="res" id="res"></select></label></div>
+    <fieldset aria-label="Time of day"><label><input type="radio" name="slot" value="Morning"><span>Morning</span></label><label><input type="radio" name="slot" value="Afternoon"><span>Afternoon</span></label><label><input type="radio" name="slot" value="Golden hour" checked><span>Golden hour</span></label></fieldset>
+    <button class="cta">Send on WhatsApp<span><svg class="i" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button>
+    <p class="note" id="note" role="status">Opens WhatsApp with these details filled in.<span id="demo2"> This is a demo project, not a real building.</span></p>
+  </form></div>
+</dialog>
+
+<div id="load" role="status" aria-label="Loading"><div class="hold"><div class="logo big" id="big"><div class="mark"><svg class="arch" viewBox="0 0 40 40"><path fill="none" stroke="var(--ink)" stroke-width="2.4" d="M5 39V20a15 15 0 0 1 30 0V39"/></svg><i class="pane" style="left:27.5%;top:52.5%;width:20%;height:20%"></i><i class="pane" style="left:27.5%;top:77.5%;width:20%;height:20%"></i><i class="pane" style="left:52.5%;top:32.5%;width:20%;height:20%"></i><i class="pane" style="left:52.5%;top:57.5%;width:20%;height:40%"></i></div><div class="word" id="b3"></div><div class="sub" id="b4"></div></div></div><p id="slow">Preparing the towers</p></div>
+<div id="oops" role="alert"><p><b>The 3D view could not open.</b><br>Check your internet connection and try again. If it still does not open, this device may not support 3D.</p><div class="oops-btns"><button class="btn gold" id="again">Try again</button><button class="btn edge" id="goback">Back to the home page</button></div><a id="oopswa">Ask us on WhatsApp instead</a></div>
+<noscript>This page needs JavaScript.</noscript>
+
+<script>/* WhatsApp: every enquiry button uses this. The number itself is only in site.js */
+/* which of the four homes (site.js) is on a floor. Used by the 3D tour, the booking form and the home page */
+window.homeType=function(t,f){var S=window.SITE,y=S.towers[t].types,id='';Object.keys(y).map(Number).sort(function(a,b){return a-b}).forEach(function(n){if(n<=f)id=y[n]});
+return S.homes.filter(function(h){return h.id===id})[0]||(console.error('site.js: no home type for tower '+t+', floor '+f),S.homes[0])};
+window.WA=(function(){var S=window.SITE,raw=String(S.whatsapp||''),
+valid=/^91[6-9][0-9]{9}$/.test(raw), /* India: 91, then a 10 digit mobile number */
+who=S.brandBig+(S.location?', '+S.location:''),num=function(n){return n.toLocaleString('en-IN')};
+if(raw&&!valid)console.error('site.js: whatsapp must be 91 and a 10 digit mobile number, digits only. Now it is "'+raw+'"');
+function home(h){return ['Tower: '+S.towers[h.t].name,'Floor: '+h.f,'Residence: '+h.code+', '+h.name,
+ 'Configuration: '+h.kind,
+ 'Size: '+num(h.area)+' sq ft','Terrace: '+num(h.terrace)+' sq ft','Bedrooms: '+h.beds,
+ h.price?'Price shown: '+h.price+' ('+S.priceNote.toLowerCase()+')':'Price: not shown on the website, please share',
+ 'Status: '+h.status]}
+return{number:valid?raw:'',valid:valid,
+ off:raw?'':'Messages are switched off in this demo, so nothing is sent.', /* shown when the number in site.js is empty */
+home:home,
+ line:function(h){return h.kind+', '+num(h.area)+' sq ft, '+num(h.terrace)+' sq ft terrace'+(h.price?'. '+h.price+', '+S.priceNote.toLowerCase():'')},
+ url:function(text){return valid?'https://wa.me/'+raw+'?text='+encodeURIComponent(text):''},
+ general:function(source){return 'Hello, I am interested in '+who+'. I would like to know more about the available apartments, pricing and site visits.\n\nSource: Website, '+source},
+ property:function(h,room,source){return 'Hello, I am interested in this residence at '+who+'. I would like to know more about it, the pricing and a site visit.\n\n'+home(h).concat(room?['Room viewed: '+room]:[],'Source: Website, '+source).join('\n')},
+ apartment:function(z,source){return 'Hello, I am interested in the '+z.name+' at '+who+'. Please share its availability, current price and site visit times.\n\n'+['Configuration: '+z.name,'Size: '+num(z.size)+' sq ft','Terrace: '+num(z.terrace)+' sq ft','Bedrooms: '+z.bedrooms,'Price shown: '+z.price+' ('+S.priceNote.toLowerCase()+')','Source: Website, '+source].join('\n')},
+ message:function(f,z,source){return 'Hello, I would like to know more about '+who+'.\n\n'+['Name: '+f.name].concat(f.phone?['Phone: '+f.phone]:[],['Interested in: '+(z?z.name+', '+num(z.size)+' sq ft, '+z.price+' ('+S.priceNote.toLowerCase()+')':'General enquiry')],f.text?['Message: '+f.text]:[],['Source: Website, '+source]).join('\n')},
+ visit:function(h,f,source){return 'Hello, I am interested in '+who+'. I would like to book a site visit.\n\nName: '+f.name+'\nPhone: '+f.phone+'\nPreferred date: '+f.date+'\nPreferred time: '+f.time+'\n\n'+home(h).concat('Source: Website, '+source).join('\n')}}})();</script>
+<script>/* puts the words and colours of site.js on the page */
+(function(){var S=window.SITE,q=function(i){return document.getElementById(i)},css=document.documentElement.style;
+document.title=S.title;q('h1').textContent=S.title;css.setProperty('--gold',S.gold);css.setProperty('--gold2',S.goldSoft);css.setProperty('--ink',S.dark);
+q('b1').textContent=S.brandBig;q('b2').textContent=q('b4').textContent=S.brandSmall;
+S.brandBig.split('').forEach(function(c){var i=document.createElement('i');i.textContent=c===' '?'\u00a0':c;q('b3').appendChild(i)});
+q('by').textContent=S.brandBig;
+var n=S.brandBig.length;if(n>9){document.querySelector('nav').classList.add('long');q('load').classList.add('long')}else if(n>6){q('b1').style.fontSize=Math.max(12,Math.round(138/n))+'px';q('b1').style.letterSpacing='.1em';q('b1').style.marginRight='-.1em';q('b3').style.fontSize=Math.max(24,Math.round(320/n))+'px'}
+q('ta').textContent=S.towers.A.name;q('tb').textContent=S.towers.B.name;
+if(S.demoLabel)q('demo').textContent=S.demoLabel;else{q('demo').remove();q('demo2').remove()}
+if(WA.valid){q('oopswa').href=WA.url(WA.general('3D view not supported page'));q('oopswa').target='_blank';q('oopswa').rel='noopener noreferrer'}else q('oopswa').remove();
+if(WA.off){q('note').firstChild.nodeValue=WA.off}
+/* floating button: its message follows what the visitor is looking at */
+var wa=q('wa');function sync(){var v=document.body.hasAttribute('data-home')?{mode:'home'}:window.__view?window.__view():{mode:'tower'},h=v.home,where=h&&h.status==='Sold'?(h=null,'3D tour'):h?(h.ph?'penthouse':'residence')+' '+(v.room?'room':'floor')+' page':v.mode==='home'?'home page':v.mode==='arrival'?'arrival page':'main towers page',
+label=h?'Ask about '+h.code:'WhatsApp us';
+wa.href=WA.url(h?WA.property(h,v.room,where):WA.general(where));if(q('wat').textContent!==label)q('wat').textContent=label;wa.setAttribute('aria-label',h?'Ask about '+h.code+' on WhatsApp (opens in a new tab)':'Chat with us on WhatsApp (opens in a new tab)')}
+if(WA.valid){wa.hidden=false;sync();['pointerdown','focus','click'].forEach(function(e){wa.addEventListener(e,sync)});
+new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-mode','data-home']});
+['card','rn'].forEach(function(i){new MutationObserver(sync).observe(q(i),{childList:true,characterData:true,subtree:true})})}})();</script>
+<script src="plans.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

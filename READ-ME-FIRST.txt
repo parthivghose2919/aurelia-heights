@@ -1,0 +1,7 @@
+premier-tower
+
+1. Right-click the zip and choose "Extract All".
+2. Open the Claude desktop app, go to the Code tab and choose this folder.
+3. Type: Preview this website for me.
+
+Double-clicking index.html does not work for this 3D website. Always preview it with Claude.
