@@ -24577,7 +24577,13 @@
           Cache.add(`image:${url}`, image);
           scope.manager.itemStart(url);
           image.fetchPriority = this.priority;
-          image.src = url;
+          if (/^(data|blob):/.test(url)) image.src = url;
+          else grab(url).then((b) => {
+            const u = URL.createObjectURL(b), free = () => URL.revokeObjectURL(u);
+            image.addEventListener("load", free, { once: true });
+            image.addEventListener("error", free, { once: true });
+            image.src = u;
+          }, () => onImageError.call(image, new Event("error")));
           return image;
         }
       };
@@ -46432,7 +46438,7 @@ void main() {
     });
     const treeT = load(mobile ? "trees-m.webp" : "trees.webp");
     treeT.anisotropy = 2;
-    const treeN = mobile ? new Vector2(1536, 2880) : new Vector2(2560, 4800);
+    const treeN = mobile ? new Vector2(1536, 2880) : new Vector2(1920, 3600);
     const nz = noiseTex(), sky = makeSky([...skyT, nz]), stars = makeStars();
     group.add(sky, stars);
     const envScene = new Scene(), envSky = new Mesh(sky.geometry, sky.material);
@@ -50210,7 +50216,7 @@ ${add}`);
     if (y > -0.5 && y < 0.8) o *= 0.62 + 0.38 * clamp3(y / 0.8, 0, 1) * 1 + (ny > 0.7 ? 0.3 : 0);
     return Math.min(1, o);
   }
-  function makeArrival({ renderer, scene, mobile = false }) {
+  function makeArrival({ renderer, scene, mobile = false, later = Promise.resolve() }) {
     const group = new Group();
     group.name = "arrival";
     const U2 = { uNight: { value: 1 }, uLobby: { value: 1 }, uT: { value: 0 }, uG: { value: null }, uCube: { value: null }, uHave: { value: 0 }, uLobCube: { value: null }, uLobRef: { value: 1 }, uDay: { value: 0 } };
@@ -51109,15 +51115,18 @@ ${NOISE2}
       }
     };
     pending++;
-    fetch(base + "arrival-models.bin").then((r) => r.arrayBuffer()).then((buf) => {
-      const hl = new DataView(buf).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), o0 = 4 + hl;
+    /* heavy, and only seen from near the entrance: fetched after the home that is being opened */
+    later.then(() => unpack(base + "arrival-models.bin")).then((D2) => {
       const G = (n) => {
-        const b = J[n], g = new BufferGeometry(), q = new Uint16Array(buf, o0 + b.p, b.n * 4), p = new Float32Array(b.n * 3);
-        for (let i2 = 0; i2 < b.n; i2++) for (let k = 0; k < 3; k++) p[i2 * 3 + k] = b.lo[k] + q[i2 * 4 + k] / 65535 * b.s;
+        const b = D2.meta[n], g = new BufferGeometry(), q = D2[n + ".p"], w = D2[n + ".u"], p = new Float32Array(q.length), u = new Float32Array(w.length);
+        for (let i2 = 0; i2 < q.length; i2++) p[i2] = b.lo[i2 % 3] + q[i2] / 65535 * b.s;
+        for (let i2 = 0; i2 < w.length; i2++) u[i2] = b.ul[i2 % 2] + w[i2] / 65535 * b.us;
         g.setAttribute("position", new BufferAttribute(p, 3));
-        g.setAttribute("normal", new BufferAttribute(new Int8Array(buf, o0 + b.nn, b.n * 4), 4, true));
-        g.setAttribute("uv", new BufferAttribute(new Float32Array(buf, o0 + b.u, b.n * 2), 2));
-        g.setIndex(new BufferAttribute(b.w === 2 ? new Uint16Array(buf, o0 + b.i, b.t) : new Uint32Array(buf, o0 + b.i, b.t), 1));
+        const nr = new Int8Array(p.length / 3 * 4), n0 = D2[n + ".n"];
+        for (let i2 = 0, k = 0; i2 < nr.length; i2 += 4) for (let c = 0; c < 3; c++) nr[i2 + c] = n0[k++];
+        g.setAttribute("normal", new BufferAttribute(nr, 4, true));
+        g.setAttribute("uv", new BufferAttribute(u, 2));
+        g.setIndex(new BufferAttribute(D2[n + ".i"], 1));
         return g;
       };
       const tx = (n) => {
@@ -51255,7 +51264,7 @@ ${NOISE2}
     }
     let people = null, asked = false;
     async function loadPeople() {
-      const D2 = JSON.parse(new TextDecoder().decode(await new Response((await fetch(base + "arrival-people.bin")).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()));
+      const D2 = JSON.parse(new TextDecoder().decode(await new Response((await grab(base + "arrival-people.bin")).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()));
       const unzip = async (b) => new Response(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
       const man = new LoadingManager();
       man.setURLModifier((u) => /^(data|blob):/.test(u) ? u : "data:image/gif;base64,R0lGODlhAQABAAAAACw=");
@@ -51306,7 +51315,7 @@ ${NOISE2}
     function update(dt, camera) {
       dt = Math.min(dt, 0.1);
       now2 += dt;
-      const c = camera.position, d2 = near2(c), close = d2 < 160 * 160;
+      const c = camera.position, d2 = near2(c), close = d2 < 80 * 80;
       U2.uT.value = (U2.uT.value + dt) % 1e3;
       if (!small) {
         small = [];
@@ -51436,11 +51445,89 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
   });
 
   // dollhouse.js
+  /* Every 3D file and room picture comes through grab(). If the connection drops, or nothing arrives for 25 seconds,
+     it tries again (6 times) and carries on from where it stopped when the server allows that. */
+  async function grab(url, tries = 6) {
+    let parts = [], got = 0, tag = null, type = "";
+    for (let n = 1; ; n++) {
+      const stop = new AbortController();
+      let timer;
+      const alive = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => stop.abort(), 25e3);
+      };
+      const before = got;
+      try {
+        alive();
+        const r = await fetch(url, { signal: stop.signal, headers: got && tag ? { Range: `bytes=${got}-`, "If-Range": tag } : {} });
+        if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) throw Object.assign(new Error(url + " " + r.status), { final: true });
+        if (!r.ok) throw new Error(url + " " + r.status);
+        if (r.status !== 206) {
+          parts = [];
+          got = 0;
+          /* the bytes counted here are the plain file, and asking for a range always returns the plain file */
+          tag = r.headers.get("etag")?.replace(/^W\//, "") || null;
+          type = r.headers.get("content-type") || "";
+        } else if (r.headers.get("content-encoding") || !(r.headers.get("content-range") || "").startsWith(`bytes ${got}-`)) {
+          tag = null;
+          throw new Error(url + " cannot be continued");
+        }
+        const size = r.headers.get("content-encoding") ? 0 : +r.headers.get("content-length") + (r.status === 206 ? got : 0), read = r.body.getReader();
+        for (; ; ) {
+          const { done, value } = await read.read();
+          if (done) break;
+          alive();
+          parts.push(value);
+          got += value.length;
+        }
+        clearTimeout(timer);
+        if (size && got !== size) throw new Error(url + " incomplete");
+        return new Blob(parts, { type });
+      } catch (e) {
+        clearTimeout(timer);
+        if (!tag) {
+          parts = [];
+          got = 0;
+        }
+        /* a try that brought something new does not count against the limit */
+        if (tag && got > before) n = Math.max(0, n - 1);
+        if (e.final || n >= tries) throw e;
+        await new Promise((r) => setTimeout(r, Math.min(8e3, 500 * 2 ** n)));
+      }
+    }
+  }
+  /* The model files are packed small (../premier-tower-3d-source/repack.py). This puts the numbers back. */
   async function unpack(url) {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(url + " " + r.status);
-    const b = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = {};
-    for (const k in h) o[k] = new TYPES[h[k][2]](b, 4 + n + h[k][0], h[k][1]);
+    const b = await new Response((await grab(url)).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = {};
+    for (const k in h) {
+      if (k === "meta") {
+        o.meta = h.meta;
+        continue;
+      }
+      const [at, len, type, w] = h[k], T = TYPES[type], size = T.BYTES_PER_ELEMENT;
+      if (w === void 0) {
+        o[k] = new T(b, 4 + n + at, len);
+        continue;
+      }
+      const src = new Uint8Array(b, 4 + n + at, len * size), out = o[k] = new T(len);
+      if (w === 0) {
+        for (let i2 = 0, hi = 0; i2 < len; i2++) {
+          const v = (src[i2] | src[i2 + len] << 8 | src[i2 + 2 * len] << 16 | src[i2 + 3 * len] << 24) >>> 0;
+          out[i2] = hi - v;
+          if (v === 0) hi++;
+        }
+        continue;
+      }
+      const m = len / w;
+      for (let c = 0; c < w; c++) {
+        const p = c * m * size;
+        for (let i2 = 0, v = 0; i2 < m; i2++) {
+          const d = size === 1 ? src[p + i2] : src[p + i2] | src[p + m + i2] << 8;
+          v += d >>> 1 ^ -(d & 1);
+          out[i2 * w + c] = v;
+        }
+      }
+    }
     return o;
   }
   async function loadDollhouse({ base = "assets/", mobile = false, levels = [] } = {}) {
@@ -51636,10 +51723,10 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
       cache.set(id, e);
       e.p = (async () => {
         try {
-          const r = await fetch(`assets/pano/${PIC[id] || id}.jpg`);
-          if (!r.ok || !/image/.test(r.headers.get("content-type") || "image")) throw 0;
+          const file = await grab(`assets/pano/${PIC[id] || id}.jpg`);
+          if (!/image/.test(file.type || "image")) throw 0;
           const big = renderer.capabilities.maxTextureSize < 4096 ? { resizeWidth: 2048, resizeHeight: 1024, resizeQuality: "high" } : {};
-          const t = setup(new Texture(await createImageBitmap(await r.blob(), { imageOrientation: "flipY", ...big })));
+          const t = setup(new Texture(await createImageBitmap(file, { imageOrientation: "flipY", ...big })));
           t.flipY = false;
           t.onUpdate = () => {
             t.image.close?.();
@@ -51679,9 +51766,7 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
       if (!canXL || !SHARP.includes(id) || xl || xlWant === id) return;
       xlWant = id;
       try {
-        const r = await fetch(`assets/pano/${id}-xl.jpg`);
-        if (!r.ok) throw 0;
-        const pic = await createImageBitmap(await r.blob(), { imageOrientation: "flipY" });
+        const pic = await createImageBitmap(await grab(`assets/pano/${id}-xl.jpg`, 2), { imageOrientation: "flipY" });
         while (held || next) {
           if (api.id !== id) break;
           await new Promise((r2) => setTimeout(r2, 120));
@@ -52117,6 +52202,7 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
       var outside = (t) => Math.abs(now2.p.x - BX[t]) > 16 || Math.abs(now2.p.z) > 12;
       var needFlat = (level) => dollP?.then(() => doll?.need(level));
       var dollP = null;
+      var startArrival = null;
       function floorsStep() {
         if (sameHome(opened, wantOpen) || wantOpen && !doll?.has(home(wantOpen.t, wantOpen.f).level)) return;
         const t = fly ? fly.t : 1, okClose = !opened || outside(opened.t) || t >= 1, okOpen = !wantOpen || t > 0.3 || !fly;
@@ -52317,14 +52403,25 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
           setMode("floor");
           resetOrb();
           wantOpen = { t, f };
-          needFlat(home(t, f).level);
+          const flat = needFlat(home(t, f).level);
           markIn = false;
           flight("around", hop ? 0.8 : was === "floor" ? 1.7 : 2.3, () => {
             markIn = true;
           });
           push();
-          home(t, f).rooms.slice(0, 1).forEach((r) => pano.load(r.id));
+          Promise.resolve(flat).then(() => mode === "floor" && at2.t === t && at2.f === f && pano.load(home(t, f).rooms[0].id));
         });
+      }
+      var soonWords = $("#soon").textContent, waitT = 0;
+      function soon(on, words) {
+        $("#soon").textContent = words || soonWords;
+        $("#soon").hidden = !on;
+      }
+      /* on a slow connection, say that the picture is on its way */
+      function waiting() {
+        clearTimeout(waitT);
+        soon(false);
+        return waitT = setTimeout(() => mode === "room" && soon(true, "Loading this room's 360 view"), 2200);
       }
       function goRoom(id, face) {
         const h = home(at2.t, at2.f), r = h.rooms.find((x2) => x2.id === id) || h.rooms[0];
@@ -52333,8 +52430,10 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
           if (r === room && !pano.busy) return;
           room = r;
           drawRoom();
+          const w = waiting();
           pano.go(r, face).then((ok) => {
-            if (ok) $("#soon").hidden = !pano.missing;
+            clearTimeout(w);
+            if (ok) soon(pano.missing);
           });
           push();
           return;
@@ -52347,17 +52446,20 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
         flight("dive", 1.75, () => {
           panoGoal = 1;
         });
+        const w = waiting();
         pano.open(r).then(() => {
+          clearTimeout(w);
           if (id2 !== chain) return;
           roomReady = true;
-          $("#soon").hidden = !pano.missing;
+          soon(pano.missing);
           if (!fly) panoGoal = 1;
         });
         push();
       }
       function preload(r) {
         const list = home(at2.t, at2.f).rooms, i2 = list.indexOf(r), ids = [...r.links.map((l) => l.to), list[(i2 + 1) % list.length].id];
-        setTimeout(() => [...new Set(ids)].slice(0, mobile ? 1 : 4).reduce((p, id) => p.then(() => pano.load(id)), Promise.resolve()), 900);
+        /* the room being opened comes first, its neighbours after it */
+        pano.load(r.id).then(() => setTimeout(() => room === r && [...new Set(ids)].slice(0, mobile ? 1 : 4).reduce((p, id) => p.then(() => pano.load(id)), Promise.resolve()), 900));
       }
       function goArrival(id) {
         leaveRoom(() => {
@@ -52940,6 +53042,10 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
         await ext.ready;
         await new Promise((r) => setTimeout(r));
         try {
+          let go;
+          opt.later = new Promise((r) => go = r);
+          startArrival = go;
+          if (!Q.get("floor") && !Q.get("room")) go();
           arr = makeArrival(opt);
           if (!arr.group.parent) scene.add(arr.group);
           window.__mended.push(mendNormals(arr.group));
@@ -52994,6 +53100,7 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*
         if (f || rm) {
           at2 = { t: Q.get("tower") === "A" ? "A" : "B", f: ph ? 20 : clamp5(f || 14, 1, FLOORS[Q.get("tower") === "A" ? "A" : "B"]) };
           await needFlat(home(at2.t, at2.f).level);
+          startArrival?.();
           drawCard();
           setMode("floor");
           resetOrb();

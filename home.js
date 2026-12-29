@@ -102,10 +102,13 @@
   var loading;
   function load3d() {
     return loading || (loading = new Promise(function (ok, no) {
-      var s = document.createElement('script'), oops = document.getElementById('oops');
-      oops.style.display = 'none'; s.src = 'assets/main.js';
-      s.onerror = function () { oops.style.display = 'grid'; loading = null; s.remove(); no(new Error('3D file did not load')); };
-      b.appendChild(s);
+      var oops = document.getElementById('oops'), tries = 0;
+      oops.style.display = 'none';
+      (function get() { /* a dropped download is tried again: 4 tries in all */
+        var s = document.createElement('script'); s.src = 'assets/main.js'; tries++;
+        s.onerror = function () { s.remove(); if (tries < 4) return setTimeout(get, tries * 1500); clearInterval(t); oops.style.display = 'grid'; loading = null; no(new Error('3D file did not load')); };
+        b.appendChild(s);
+      })();
       var t = setInterval(function () {
         if (window.ready) { clearInterval(t); hold(); ok(); }
         else if (oops.style.display === 'grid') { clearInterval(t); no(new Error('3D is not supported here')); }
